@@ -1,6 +1,7 @@
 """Command-line interface."""
 
 import argparse
+import json
 import sys
 
 from expense_split import __version__
@@ -36,6 +37,27 @@ def format_report(ledger):
     return "\n".join(lines)
 
 
+def format_json(ledger):
+    """Return balances and transfers as JSON text for other programs.
+
+    Amounts are strings such as "12.50", so no program reads them as floats.
+    """
+    balances = calculate_balances(ledger)
+    report = {
+        "currency": ledger.currency,
+        "balances": {person: format_money(cents) for person, cents in balances.items()},
+        "transfers": [
+            {
+                "from": transfer.sender,
+                "to": transfer.receiver,
+                "amount": format_money(transfer.cents),
+            }
+            for transfer in settle(balances)
+        ],
+    }
+    return json.dumps(report, indent=2)
+
+
 def main(argv=None):
     """Run the command and return its exit code: 0 for success, 1 for a bad file."""
     parser = argparse.ArgumentParser(
@@ -43,6 +65,9 @@ def main(argv=None):
         description="Split shared expenses fairly and print who pays whom.",
     )
     parser.add_argument("file", help="JSON file with people and expenses")
+    parser.add_argument(
+        "--json", action="store_true", help="print the result as JSON"
+    )
     parser.add_argument(
         "--version", action="version", version=f"%(prog)s {__version__}"
     )
@@ -54,5 +79,5 @@ def main(argv=None):
         print(f"expense-split: error: {error}", file=sys.stderr)
         return 1
 
-    print(format_report(ledger))
+    print(format_json(ledger) if args.json else format_report(ledger))
     return 0

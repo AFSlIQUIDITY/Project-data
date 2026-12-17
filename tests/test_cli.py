@@ -1,9 +1,11 @@
 import io
+import json
 import unittest
 from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
 
-from expense_split.cli import format_money, main
+from expense_split.cli import format_json, format_money, main
+from expense_split.loader import parse_ledger
 
 EXAMPLE = Path(__file__).parent.parent / "examples" / "trip.json"
 
@@ -28,6 +30,36 @@ class CliTest(unittest.TestCase):
             exit_code = main([str(EXAMPLE)])
         self.assertEqual(exit_code, 0)
         self.assertEqual(output.getvalue(), EXPECTED_REPORT)
+
+    def test_json_output(self):
+        output = io.StringIO()
+        with redirect_stdout(output):
+            exit_code = main([str(EXAMPLE), "--json"])
+        self.assertEqual(exit_code, 0)
+        self.assertEqual(
+            json.loads(output.getvalue()),
+            {
+                "currency": "EUR",
+                "balances": {
+                    "Anna": "154.05",
+                    "Ben": "-35.50",
+                    "Cara": "-45.94",
+                    "David": "-72.61",
+                },
+                "transfers": [
+                    {"from": "David", "to": "Anna", "amount": "72.61"},
+                    {"from": "Cara", "to": "Anna", "amount": "45.94"},
+                    {"from": "Ben", "to": "Anna", "amount": "35.50"},
+                ],
+            },
+        )
+
+    def test_json_output_without_expenses(self):
+        ledger = parse_ledger({"people": ["Anna"], "expenses": []})
+        self.assertEqual(
+            json.loads(format_json(ledger)),
+            {"currency": "", "balances": {"Anna": "0.00"}, "transfers": []},
+        )
 
     def test_bad_file_gives_short_error(self):
         errors = io.StringIO()
