@@ -46,6 +46,43 @@ A plus means the person gets money back, a minus means the person owes money.
 Paying everybody back separately for each expense would take 8 transfers here.
 The tool needs 3.
 
+Add `--json` to get the same result in a form that other programs can read:
+
+```
+python -m expense_split examples/trip.json --json
+```
+
+Output:
+
+```json
+{
+  "currency": "EUR",
+  "balances": {
+    "Anna": "154.05",
+    "Ben": "-35.50",
+    "Cara": "-45.94",
+    "David": "-72.61"
+  },
+  "transfers": [
+    {
+      "from": "David",
+      "to": "Anna",
+      "amount": "72.61"
+    },
+    {
+      "from": "Cara",
+      "to": "Anna",
+      "amount": "45.94"
+    },
+    {
+      "from": "Ben",
+      "to": "Anna",
+      "amount": "35.50"
+    }
+  ]
+}
+```
+
 To use the shorter `expense-split` command, install the tool first:
 
 ```
