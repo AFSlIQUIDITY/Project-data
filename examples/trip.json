@@ -1,0 +1,22 @@
+{
+  "currency": "EUR",
+  "people": ["Anna", "Ben", "Cara", "David"],
+  "expenses": [
+    {
+      "description": "Apartment",
+      "paid_by": "Anna",
+      "amount": "240.00"
+    },
+    {
+      "description": "Groceries",
+      "paid_by": "Ben",
+      "amount": "50.45"
+    },
+    {
+      "description": "Museum",
+      "paid_by": "Cara",
+      "amount": "40.00",
+      "split_between": ["Anna", "Ben", "Cara"]
+    }
+  ]
+}
